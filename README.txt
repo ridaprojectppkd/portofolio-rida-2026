@@ -1,15 +1,20 @@
 RIDA DZAKIYYAH — GLASSMORPHISM PORTFOLIO
 
-Isi folder:
-- index.html   : struktur website
-- style.css    : seluruh styling dan responsive layout
-- script.js    : navigasi mobile, active menu, dan tahun footer
-- assets/      : aset visual
+Struktur halaman:
+- index.html            : homepage, hero, introduction, dan ringkasan portfolio
+- about_page.html       : about me, profile, dan skills/services
+- projects_page.html    : seluruh project showcase dan detail project
+- experience_page.html  : milestones, achievements, dan experience
+- contact_page.html     : informasi kontak dan social links
+- style.css             : shared styling dan responsive layout
+- script.js             : shared mobile navigation, active page, dan tahun footer
+- assets/               : aset visual
 
 Cara menjalankan:
 1. Extract ZIP.
 2. Buka folder di VS Code.
 3. Jalankan index.html menggunakan Live Server (disarankan), atau buka langsung di browser.
+4. index.html tetap menjadi entry point utama; semua halaman memakai path relatif.
 
 Mengganti foto profil:
 - Siapkan foto portrait PNG/JPG.
