@@ -151,6 +151,132 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ======================================
+    // TESTIMONIALS: AUTO-SLIDE CAROUSEL
+    // ======================================
+
+    const testimonialViewport = document.querySelector(
+        ".testimonial-viewport"
+    );
+    const testimonialTrack = document.querySelector(
+        ".testimonial-track"
+    );
+
+    if (testimonialViewport && testimonialTrack) {
+
+        const previousButton = document.querySelector(
+            ".testimonial-prev"
+        );
+        const nextButton = document.querySelector(
+            ".testimonial-next"
+        );
+        let slideTimer;
+        let isAnimating = false;
+        let dragStartX = 0;
+        let dragDistance = 0;
+
+        const getSlideDistance = () => {
+            const card = testimonialTrack.querySelector(
+                ".testimonial-card"
+            );
+            const gap = parseFloat(
+                getComputedStyle(testimonialTrack).gap
+            ) || 0;
+
+            return (card?.getBoundingClientRect().width || 0) + gap;
+        };
+
+        const moveNext = () => {
+            if (isAnimating) return;
+
+            isAnimating = true;
+            testimonialTrack.style.transition = "transform .65s ease";
+            testimonialTrack.style.transform =
+                `translateX(-${getSlideDistance()}px)`;
+
+            testimonialTrack.addEventListener("transitionend", () => {
+                testimonialTrack.appendChild(
+                    testimonialTrack.firstElementChild
+                );
+                testimonialTrack.style.transition = "none";
+                testimonialTrack.style.transform = "translateX(0)";
+                testimonialTrack.offsetHeight;
+                isAnimating = false;
+            }, { once: true });
+        };
+
+        const movePrevious = () => {
+            if (isAnimating) return;
+
+            const lastCard = testimonialTrack.lastElementChild;
+            testimonialTrack.style.transition = "none";
+            testimonialTrack.prepend(lastCard);
+            testimonialTrack.style.transform =
+                `translateX(-${getSlideDistance()}px)`;
+            testimonialTrack.offsetHeight;
+            testimonialTrack.style.transition = "transform .65s ease";
+            testimonialTrack.style.transform = "translateX(0)";
+            isAnimating = true;
+
+            testimonialTrack.addEventListener("transitionend", () => {
+                isAnimating = false;
+            }, { once: true });
+        };
+
+        const stopAutoSlide = () => {
+            window.clearInterval(slideTimer);
+        };
+
+        const startAutoSlide = () => {
+            stopAutoSlide();
+            slideTimer = window.setInterval(moveNext, 3800);
+        };
+
+        previousButton?.addEventListener("click", () => {
+            movePrevious();
+            startAutoSlide();
+        });
+
+        nextButton?.addEventListener("click", () => {
+            moveNext();
+            startAutoSlide();
+        });
+
+        testimonialViewport.addEventListener("mouseenter", stopAutoSlide);
+        testimonialViewport.addEventListener("mouseleave", startAutoSlide);
+        testimonialViewport.addEventListener("focusin", stopAutoSlide);
+        testimonialViewport.addEventListener("focusout", startAutoSlide);
+
+        testimonialViewport.addEventListener("pointerdown", event => {
+            dragStartX = event.clientX;
+            dragDistance = 0;
+            testimonialViewport.classList.add("is-dragging");
+            testimonialViewport.setPointerCapture(event.pointerId);
+            stopAutoSlide();
+        });
+
+        testimonialViewport.addEventListener("pointermove", event => {
+            if (!testimonialViewport.hasPointerCapture(event.pointerId)) {
+                return;
+            }
+
+            dragDistance = event.clientX - dragStartX;
+        });
+
+        testimonialViewport.addEventListener("pointerup", event => {
+            testimonialViewport.classList.remove("is-dragging");
+            testimonialViewport.releasePointerCapture(event.pointerId);
+
+            if (Math.abs(dragDistance) > 45) {
+                dragDistance < 0 ? moveNext() : movePrevious();
+            }
+
+            startAutoSlide();
+        });
+
+        startAutoSlide();
+    }
+
+    // ======================================
     // MOBILE NAVIGATION
     // ======================================
 
